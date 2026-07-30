@@ -1,0 +1,18 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1>定期检查详情</h1><p><span th:text="${bridge.bridge_name}"></span> / <span th:text="${inspection.current_inspection_date ?: '未填写日期'}"></span> · <span th:text="${template.name}"></span></p></div>
+  <div class="button-row"><a class="btn btn-outline-primary" th:unless="${readOnly}" th:href="@{/periodic-inspections/{id}/edit(id=${inspection.id})}">编辑</a><a class="btn btn-outline-primary" th:href="@{/attachments/periodic-inspection/{id}(id=${inspection.id})}">检查附件</a><button class="btn btn-primary" onclick="window.print()">打印</button></div>
+</div>
+<section class="panel info-grid">
+  <div th:each="field : ${snapshotFields}"><span th:text="${field.label}"></span><strong th:text="${field.value ?: '—'}"></strong></div>
+  <div><span>桥型规范表单</span><strong th:text="${template.name}"></strong></div>
+  <div><span>桥梁技术状况评定等级</span><strong th:text="${inspection.technical_condition_level}"></strong></div>
+  <div><span>记录人</span><strong th:text="${inspection.recorder}"></strong></div>
+  <div><span>负责人</span><strong th:text="${inspection.responsible_person}"></strong></div>
+  <div><span>下次检查时间</span><strong th:text="${inspection.next_inspection_date}"></strong></div>
+</section>
+<section class="panel"><div class="table-responsive"><table class="table table-bordered periodic-items-table">
+  <thead><tr><th>序号</th><th>16 部位</th><th>17 部件名称</th><th>18 评分</th><th>19-1 类型</th><th>19-2 位置</th><th>19-3 范围</th><th>19-4 照片/附件编号</th><th>19-5 最不利构件</th><th>20 养护建议</th><th>21 是否需特殊检查</th></tr></thead>
+  <tbody><tr th:each="row : ${items}"><td th:text="${row.item_no}"></td><td th:text="${row.part_name}"></td><td th:text="${row.component_name}"></td><td th:text="${row.score}"></td><td th:text="${row.defect_type}"></td><td th:text="${row.defect_position}"></td><td th:text="${row.defect_range}"></td><td><span th:text="${row.photo_reference}"></span><div class="photo-preview-list"><a class="photo-preview" th:each="file : ${row.photoAttachments}" th:href="${file.file_path}" target="_blank"><img th:src="${file.file_path}" th:alt="${file.file_name}"></a></div></td><td th:text="${row.worst_component}"></td><td th:text="${row.maintenance_suggestion}"></td><td th:text="${row.need_special_inspection ? '是' : '否'}"></td></tr></tbody>
+</table></div></section>
+<div th:replace="partials/footer"></div>

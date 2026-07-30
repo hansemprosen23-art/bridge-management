@@ -1,0 +1,48 @@
+<div th:replace="partials/header"></div>
+<div class="page-title"><h1 th:text="${title}">桥梁</h1></div>
+<form class="panel form-grid" method="post" th:action="${action}">
+  <label>路线编号<input class="form-control" name="route_no" th:value="${bridge.route_no}" required></label>
+  <label>路线名称<input class="form-control" name="route_name" th:value="${bridge.route_name}" required></label>
+  <label>桥位桩号<input class="form-control" name="bridge_stake_no" th:value="${bridge.bridge_stake_no}"></label>
+  <label>桥梁编号<input class="form-control" name="bridge_no" th:value="${bridge.bridge_no}" required></label>
+  <label>桥梁名称<input class="form-control" name="bridge_name" th:value="${bridge.bridge_name}" required></label>
+  <label>被跨越道路名称<input class="form-control" name="crossed_road_name" th:value="${bridge.crossed_road_name}"></label>
+  <label>被跨越道路桩号<input class="form-control" name="crossed_road_stake_no" th:value="${bridge.crossed_road_stake_no}"></label>
+  <label>桥长(m)<input class="form-control" type="number" step="0.01" name="bridge_length" th:value="${bridge.bridge_length ?: 0}"></label>
+  <label>最大跨径(m)<input class="form-control" type="number" step="0.01" name="max_span" th:value="${bridge.max_span ?: 0}"></label>
+  <label>主跨结构<input class="form-control" name="main_span_structure" th:value="${bridge.main_span_structure}"></label>
+  <label>桥梁类型<select class="form-select" name="bridge_type">
+    <option value="梁式桥" th:selected="${bridge.bridge_type == '梁式桥'}">梁式桥</option>
+    <option value="板拱桥" th:selected="${bridge.bridge_type == '板拱桥'}">板拱桥</option>
+    <option value="肋拱桥" th:selected="${bridge.bridge_type == '肋拱桥'}">肋拱桥</option>
+    <option value="箱形拱桥" th:selected="${bridge.bridge_type == '箱形拱桥'}">箱形拱桥</option>
+    <option value="双曲拱桥" th:selected="${bridge.bridge_type == '双曲拱桥'}">双曲拱桥</option>
+    <option value="刚架拱桥" th:selected="${bridge.bridge_type == '刚架拱桥'}">刚架拱桥</option>
+    <option value="桁架拱桥" th:selected="${bridge.bridge_type == '桁架拱桥'}">桁架拱桥</option>
+    <option value="钢-混凝土组合拱桥" th:selected="${bridge.bridge_type == '钢-混凝土组合拱桥'}">钢-混凝土组合拱桥</option>
+    <option value="斜拉桥" th:selected="${bridge.bridge_type == '斜拉桥'}">斜拉桥</option>
+    <option value="悬索桥" th:selected="${bridge.bridge_type == '悬索桥'}">悬索桥</option>
+  </select></label>
+  <label>路线等级<input class="form-control" name="road_grade" th:value="${bridge.road_grade}"></label>
+  <label>桥梁规模<input class="form-control" name="bridge_scale" th:value="${bridge.bridge_scale}"></label>
+  <label>管养单位<input class="form-control" name="maintenance_unit" th:value="${bridge.maintenance_unit}"></label>
+  <label>建成时间<input class="form-control" name="built_date" th:value="${bridge.built_date}" placeholder="yyyy-MM-dd"></label>
+  <label>设计单位<input class="form-control" name="design_unit" th:value="${bridge.design_unit}"></label>
+  <label>施工单位<input class="form-control" name="construction_unit" th:value="${bridge.construction_unit}"></label>
+  <label>监理单位<input class="form-control" name="supervision_unit" th:value="${bridge.supervision_unit}"></label>
+  <label>养护检查等级<select class="form-select" name="maintenance_check_level">
+    <option value="Ⅰ级" th:selected="${bridge.maintenance_check_level == 'Ⅰ级'}">Ⅰ级</option>
+    <option value="Ⅱ级" th:selected="${bridge.maintenance_check_level == 'Ⅱ级'}">Ⅱ级</option>
+    <option value="Ⅲ级" th:selected="${bridge.maintenance_check_level == 'Ⅲ级'}">Ⅲ级</option>
+  </select></label>
+  <label>技术状况等级<select class="form-select" name="technical_condition_level">
+    <option value="1类" th:selected="${bridge.technical_condition_level == '1类'}">1类</option>
+    <option value="2类" th:selected="${bridge.technical_condition_level == '2类'}">2类</option>
+    <option value="3类" th:selected="${bridge.technical_condition_level == '3类'}">3类</option>
+    <option value="4类" th:selected="${bridge.technical_condition_level == '4类'}">4类</option>
+    <option value="5类" th:selected="${bridge.technical_condition_level == '5类'}">5类</option>
+  </select></label>
+  <label class="full">备注<textarea class="form-control" name="remark" rows="3" th:text="${bridge.remark}"></textarea></label>
+  <div class="form-actions"><a class="btn btn-outline-secondary" th:href="@{/bridges}">返回</a><button class="btn btn-primary" type="submit">保存</button></div>
+</form>
+<div th:replace="partials/footer"></div>

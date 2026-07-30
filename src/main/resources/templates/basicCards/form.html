@@ -1,0 +1,119 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div>
+    <h1>桥梁基本状况卡片</h1>
+    <p><span th:text="${bridge.bridge_name}"></span> · 按 JTG 5120-2021 附录 A 填写</p>
+  </div>
+  <a class="btn btn-outline-secondary" th:href="@{/basic-cards/bridge/{id}(id=${bridge.id})}">查看卡片</a>
+</div>
+
+<form method="post" th:action="@{/basic-cards/bridge/{id}(id=${bridge.id})}">
+  <section class="panel form-grid">
+    <label>系统卡片编号
+      <input class="form-control" name="card_no" th:value="${card.card_no}" placeholder="系统内部编号（可选）">
+    </label>
+    <p class="form-hint full">固定项目共 78 项；F 检测评定历史和 G 养护处治记录可按实际情况增加多行。已有桥梁档案中的同名信息已自动带入，保存后将独立存储。</p>
+  </section>
+
+  <section class="panel basic-card-section" th:each="section : ${sections}">
+    <h2 th:text="${section.title}"></h2>
+    <div class="form-grid">
+      <label th:each="field : ${section.fields}" th:classappend="${field.multiline ? ' full' : ''}">
+        <span class="field-label"><b th:text="${field.no}"></b><span th:text="${field.label}"></span></span>
+        <textarea th:if="${field.multiline}" class="form-control" rows="3" th:name="${field.code}" th:text="${field.value}"></textarea>
+        <input th:unless="${field.multiline}" class="form-control" th:name="${field.code}" th:value="${field.value}">
+      </label>
+    </div>
+  </section>
+
+  <section class="panel basic-card-section">
+    <div class="panel-heading">
+      <h2>F 桥梁检测评定历史（72～76，可增加行）</h2>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-add-row="assessment-rows" data-template="assessment-row-template">增加一行</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered compact-table dynamic-table">
+        <thead><tr><th>72 评定时间</th><th>73 检测类别</th><th>74 评定结果/特殊检查结论</th><th>75 处治对策</th><th>76 下次检测时间</th><th>操作</th></tr></thead>
+        <tbody id="assessment-rows">
+          <tr th:each="row : ${assessments}">
+            <td><input class="form-control" name="assessment_date" th:value="${row.assessment_date}"></td>
+            <td><input class="form-control" name="inspection_type" th:value="${row.inspection_type}"></td>
+            <td><input class="form-control" name="assessment_result" th:value="${row.assessment_result}"></td>
+            <td><input class="form-control" name="action_plan" th:value="${row.action_plan}"></td>
+            <td><input class="form-control" name="next_assessment_date" th:value="${row.next_assessment_date}"></td>
+            <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>删除</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel basic-card-section">
+    <div class="panel-heading">
+      <h2>G 养护处治记录（77～87，可增加行）</h2>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-add-row="treatment-rows" data-template="treatment-row-template">增加一行</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered compact-table dynamic-table wide-table">
+        <thead><tr><th>77 时间（段）</th><th>78 处治类别</th><th>79 处治原因</th><th>80 处治范围</th><th>81 工程费用（万元）</th><th>82 经费来源</th><th>83 建设单位</th><th>84 设计单位</th><th>85 施工单位</th><th>86 监理单位</th><th>87 处治质量评定</th><th>操作</th></tr></thead>
+        <tbody id="treatment-rows">
+          <tr th:each="row : ${treatments}">
+            <td><input class="form-control" name="treatment_period" th:value="${row.treatment_period}"></td>
+            <td><input class="form-control" name="treatment_type" th:value="${row.treatment_type}"></td>
+            <td><input class="form-control" name="treatment_reason" th:value="${row.treatment_reason}"></td>
+            <td><input class="form-control" name="treatment_scope" th:value="${row.treatment_scope}"></td>
+            <td><input class="form-control" name="cost_amount" th:value="${row.cost_amount}"></td>
+            <td><input class="form-control" name="funding_source" th:value="${row.funding_source}"></td>
+            <td><input class="form-control" name="owner_unit" th:value="${row.owner_unit}"></td>
+            <td><input class="form-control" name="treatment_design_unit" th:value="${row.design_unit}"></td>
+            <td><input class="form-control" name="treatment_construction_unit" th:value="${row.construction_unit}"></td>
+            <td><input class="form-control" name="treatment_supervision_unit" th:value="${row.supervision_unit}"></td>
+            <td><input class="form-control" name="quality_assessment" th:value="${row.quality_assessment}"></td>
+            <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>删除</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" th:if="${!legacyItems.isEmpty()}">
+    <h2>保留的原始卡片内容</h2>
+    <p class="form-hint">这些是旧版大段文本，系统没有覆盖它们。请根据内容逐项补录到上方的结构化字段。</p>
+    <details th:each="item : ${legacyItems}" class="legacy-item">
+      <summary th:text="${item.title}"></summary>
+      <pre th:text="${item.content}"></pre>
+    </details>
+  </section>
+
+  <div class="panel form-actions">
+    <a class="btn btn-outline-secondary" th:href="@{/bridges/{id}(id=${bridge.id})}">返回桥梁档案</a>
+    <button class="btn btn-primary" type="submit">保存结构化卡片</button>
+  </div>
+</form>
+
+<template id="assessment-row-template"><tr>
+  <td><input class="form-control" name="assessment_date"></td><td><input class="form-control" name="inspection_type"></td>
+  <td><input class="form-control" name="assessment_result"></td><td><input class="form-control" name="action_plan"></td>
+  <td><input class="form-control" name="next_assessment_date"></td><td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>删除</button></td>
+</tr></template>
+<template id="treatment-row-template"><tr>
+  <td><input class="form-control" name="treatment_period"></td><td><input class="form-control" name="treatment_type"></td>
+  <td><input class="form-control" name="treatment_reason"></td><td><input class="form-control" name="treatment_scope"></td>
+  <td><input class="form-control" name="cost_amount"></td><td><input class="form-control" name="funding_source"></td>
+  <td><input class="form-control" name="owner_unit"></td><td><input class="form-control" name="treatment_design_unit"></td>
+  <td><input class="form-control" name="treatment_construction_unit"></td><td><input class="form-control" name="treatment_supervision_unit"></td>
+  <td><input class="form-control" name="quality_assessment"></td><td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>删除</button></td>
+</tr></template>
+<script>
+  document.addEventListener('click', function (event) {
+    const add = event.target.closest('[data-add-row]');
+    if (add) {
+      const target = document.getElementById(add.dataset.addRow);
+      const template = document.getElementById(add.dataset.template);
+      target.appendChild(template.content.cloneNode(true));
+    }
+    const remove = event.target.closest('[data-remove-row]');
+    if (remove) remove.closest('tr').remove();
+  });
+</script>
+<div th:replace="partials/footer"></div>

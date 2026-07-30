@@ -1,0 +1,13 @@
+<div th:replace="partials/header"></div>
+<div class="login-wrap">
+  <form class="login-panel" method="post" th:action="@{/login}">
+    <div class="login-brand"><i class="bi bi-signpost-2"></i></div>
+    <h1>公路桥梁初始检查信息管理系统</h1>
+    <p class="login-sub">Bridge Inspection Management</p>
+    <label>用户名<input class="form-control" name="username" type="text" autocomplete="username" autofocus required></label>
+    <label>密码<input class="form-control" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary w-100" type="submit">登录</button>
+    <a class="btn btn-outline-primary w-100" th:href="@{/register}">注册只读查看者账号</a>
+  </form>
+</div>
+<div th:replace="partials/footer"></div>

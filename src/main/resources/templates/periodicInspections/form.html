@@ -1,0 +1,76 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1 th:text="${title}"></h1><p><span th:text="${bridge.bridge_name}"></span> · <span th:text="${selectedTemplate.name}"></span></p></div>
+  <div class="button-row" th:if="${canUploadImages}"><a class="btn btn-outline-primary" th:href="${imageManagerUrl}">检查图片管理</a></div>
+</div>
+<form method="post" th:action="${action}">
+  <section class="panel" th:if="${isExistingRecord}"><p class="form-hint mb-0">当前正在编辑已保存的定期检查记录。保存后会留在本页面并显示最新数据。</p></section>
+  <section class="panel form-grid">
+    <label class="full"><span>（公路管理机构名称）</span><input class="form-control" name="organization_name" th:value="${inspection['organization_name']}"></label>
+    <p class="form-hint full">编号 1～11 由桥梁档案自动带入并随本次检查保存为表头快照，不能在本表中直接修改。</p>
+  </section>
+
+  <section class="panel inspection-snapshot">
+    <h2>表 C 桥梁基本信息（1～11）</h2>
+    <div class="form-grid"><label th:each="field : ${snapshotFields}"><span th:text="${field.label}"></span><input class="form-control" readonly th:value="${field.value}"></label></div>
+  </section>
+
+  <section class="panel">
+    <h2>表 C 检查时间及环境（12～15）</h2>
+    <div class="form-grid">
+      <label th:each="field : ${preItemLabels}"><span th:text="${field[1]}"></span><input class="form-control" th:name="${field[0]}" th:value="${inspection[field[0]]}"></label>
+      <label><span>桥型规范表单（系统辅助项）</span><select class="form-select" id="templateSelect" name="bridge_type_template" data-template-url="/periodic-inspections/templates/"><option th:each="template : ${templates}" th:value="${template.code}" th:text="${template.name}" th:selected="${template.code == inspection['bridge_type_template']}"></option></select></label>
+    </div>
+    <div class="periodic-template-tip">已按桥梁类型默认选择 <strong id="selectedTemplateName" th:text="${selectedTemplate.name}"></strong>。如改用其他桥型表单，请选择后点击“重置构件清单”；该操作会清空当前未保存的缺损填写内容。</div>
+  </section>
+
+  <section class="panel"><div class="panel-heading periodic-items-heading"><h2 class="section-title">构件缺损记录（16～21）</h2><button class="btn btn-outline-primary btn-sm" id="applyTemplate" type="button">按所选表单重置构件清单</button></div>
+    <p class="form-hint" th:if="${canUploadImages}">构件照片上传成功后，系统会自动写入“19-4 照片/附件编号”；请再点击本页保存按钮，使编号随检查记录保存。</p>
+    <p class="form-hint" th:unless="${canUploadImages}">请先保存本次定期检查记录，再编辑记录并在每个构件行上传 JPG、PNG 或 WEBP 图片（单张不超过 20MB）。</p>
+    <div class="table-responsive"><table class="table table-bordered compact-table periodic-items-table" id="itemsTable" th:data-image-upload-url="${imageUploadUrl}">
+      <thead><tr><th>序号</th><th>16 部位</th><th>17 部件名称</th><th>18 评分</th><th>19-1 类型</th><th>19-2 位置</th><th>19-3 范围</th><th>19-4 照片/附件编号</th><th>19-5 最不利构件</th><th>20 养护建议（维修范围、方式、时间）</th><th>21 是否需特殊检查</th></tr></thead>
+      <tbody><tr th:each="row, stat : ${items}">
+        <td><input class="form-control" name="item_no" th:value="${row.item_no ?: stat.index + 1}"></td><td><input class="form-control" name="part_name" th:value="${row.part_name}"></td><td><input class="form-control" name="component_name" th:value="${row.component_name}"></td><td><input class="form-control" name="score" th:value="${row.score ?: 0}"></td><td><input class="form-control" name="defect_type" th:value="${row.defect_type}"></td><td><input class="form-control" name="defect_position" th:value="${row.defect_position}"></td><td><input class="form-control" name="defect_range" th:value="${row.defect_range}"></td>
+        <td class="photo-reference-cell"><input class="form-control" name="photo_reference" th:value="${row.photo_reference}">
+          <div class="photo-preview-list"><div class="photo-preview" th:each="file : ${row.photoAttachments}"><a th:href="${file.file_path}" target="_blank"><img th:src="${file.file_path}" th:alt="${file.file_name}"></a><button class="btn btn-sm btn-outline-danger photo-delete" type="button" th:data-delete-url="${file.delete_url}" th:data-reference="${file.reference}">删除</button></div></div>
+          <div class="photo-upload-tools" th:if="${canUploadImages}"><input class="form-control periodic-image-file" type="file" accept="image/jpeg,image/png,image/webp"><button class="btn btn-sm btn-outline-primary" type="button" data-upload-image>上传图片</button></div>
+          <div class="photo-upload-tools" th:if="${canUploadImages}"><select class="form-select existing-image-select"><option value="">选择本检查已上传图片</option><option th:each="file : ${imageAttachments}" th:value="${file.id}" th:text="${'附件 #' + file.id + ' · ' + file.file_name}" th:data-reference="${'附件 #' + file.id}" th:data-file-path="${file.file_path}" th:data-file-name="${file.file_name}" th:data-delete-url="${'/attachments/periodic-inspection/' + inspection.id + '/' + file.id}"></option></select><button class="btn btn-sm btn-outline-secondary" type="button" data-link-image>关联图片</button></div>
+        </td>
+        <td><input class="form-control" name="worst_component" th:value="${row.worst_component}"></td><td><input class="form-control" name="maintenance_suggestion" th:value="${row.maintenance_suggestion}"></td><td class="text-center"><input type="checkbox" name="need_special_inspection" th:value="${stat.index}" th:checked="${row.need_special_inspection}"></td>
+      </tr></tbody>
+    </table></div>
+    <div class="mt-3"><button class="btn btn-outline-primary" type="button" data-add-row>增加自定义行</button></div>
+  </section>
+
+  <section class="panel"><h2>表 C 评定与签署（22～27）</h2><div class="form-grid"><label th:each="field : ${postItemLabels}"><span th:text="${field[1]}"></span><input class="form-control" th:name="${field[0]}" th:value="${inspection[field[0]]}"></label></div></section>
+  <div class="panel form-actions"><a class="btn btn-outline-secondary" th:href="@{/bridges/{id}(id=${bridge.id})}">返回</a><button class="btn btn-primary">保存表 C 定期检查记录</button></div>
+</form>
+<script>
+  (() => {
+    const select = document.getElementById('templateSelect'); const apply = document.getElementById('applyTemplate'); const table = document.getElementById('itemsTable'); const tableBody = table?.querySelector('tbody'); const templateName = document.getElementById('selectedTemplateName');
+    if (!select || !apply || !tableBody || !table) return;
+    const uploadUrl = table.dataset.imageUploadUrl;
+    function input(name, value, className = 'form-control') { const element = document.createElement('input'); element.className = className; element.name = name; element.value = value || ''; return element; }
+    function cell(element, className = '') { const td = document.createElement('td'); td.className = className; td.appendChild(element); return td; }
+    function photoCell() {
+      const td = document.createElement('td'); td.className = 'photo-reference-cell'; td.appendChild(input('photo_reference', ''));
+      const previews = document.createElement('div'); previews.className = 'photo-preview-list'; td.appendChild(previews);
+      if (uploadUrl) { const tools = document.createElement('div'); tools.className = 'photo-upload-tools'; const file = document.createElement('input'); file.className = 'form-control periodic-image-file'; file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp'; const button = document.createElement('button'); button.className = 'btn btn-sm btn-outline-primary'; button.type = 'button'; button.dataset.uploadImage = ''; button.textContent = '上传图片'; tools.append(file, button); td.appendChild(tools); }
+      return td;
+    }
+    function row(item, index) { const tr = document.createElement('tr'); tr.append(cell(input('item_no', item.itemNo)), cell(input('part_name', item.partName)), cell(input('component_name', item.componentName)), cell(input('score', '0')), cell(input('defect_type', '')), cell(input('defect_position', '')), cell(input('defect_range', '')), photoCell(), cell(input('worst_component', '')), cell(input('maintenance_suggestion', ''))); const check = document.createElement('input'); check.type = 'checkbox'; check.name = 'need_special_inspection'; check.value = String(index); const special = document.createElement('td'); special.className = 'text-center'; special.appendChild(check); tr.appendChild(special); return tr; }
+    function appendPreview(container, file) { const preview = document.createElement('div'); preview.className = 'photo-preview'; const link = document.createElement('a'); link.href = file.filePath; link.target = '_blank'; const image = document.createElement('img'); image.src = file.filePath; image.alt = file.fileName; link.appendChild(image); const remove = document.createElement('button'); remove.className = 'btn btn-sm btn-outline-danger photo-delete'; remove.type = 'button'; remove.dataset.deleteUrl = file.deleteUrl; remove.dataset.reference = file.reference; remove.textContent = '删除'; preview.append(link, remove); container.appendChild(preview); }
+    function addReference(field, reference) { const values = field.value.split(',').map(value => value.trim()).filter(Boolean); if (!values.includes(reference)) values.push(reference); field.value = values.join(', '); }
+    function removeReference(field, reference) { field.value = field.value.split(',').map(value => value.trim()).filter(value => value && value !== reference).join(', '); }
+    apply.addEventListener('click', async () => { if (!window.confirm('将按所选附表 C 表单重建构件行，当前表格中未保存的填写内容会被清空。是否继续？')) return; const response = await fetch(select.dataset.templateUrl + encodeURIComponent(select.value)); if (!response.ok) { window.alert('无法加载所选桥型模板。'); return; } const items = await response.json(); tableBody.replaceChildren(...items.map(row)); templateName.textContent = select.options[select.selectedIndex].text; });
+    tableBody.addEventListener('click', async event => {
+      const upload = event.target.closest('[data-upload-image]');
+      if (upload) { const row = upload.closest('tr'); const fileInput = row.querySelector('.periodic-image-file'); const file = fileInput.files[0]; if (!file) { window.alert('请先选择图片。'); return; } upload.disabled = true; const data = new FormData(); data.append('file', file); data.append('description', '构件缺损照片'); try { const response = await fetch(uploadUrl, { method: 'POST', body: data }); if (!response.ok) throw new Error(await response.text()); const saved = await response.json(); addReference(row.querySelector('input[name=photo_reference]'), saved.reference); appendPreview(row.querySelector('.photo-preview-list'), saved); fileInput.value = ''; } catch (error) { window.alert(error.message || '图片上传失败。'); } finally { upload.disabled = false; } return; }
+      const link = event.target.closest('[data-link-image]');
+      if (link) { const row = link.closest('tr'); const option = row.querySelector('.existing-image-select option:checked'); if (!option || !option.value) { window.alert('请选择一张已上传图片。'); return; } const field = row.querySelector('input[name=photo_reference]'); if (field.value.split(',').map(value => value.trim()).includes(option.dataset.reference)) { window.alert('该图片已关联到当前构件。'); return; } addReference(field, option.dataset.reference); appendPreview(row.querySelector('.photo-preview-list'), { reference: option.dataset.reference, fileName: option.dataset.fileName, filePath: option.dataset.filePath, deleteUrl: option.dataset.deleteUrl }); return; }
+      const remove = event.target.closest('.photo-delete');
+      if (remove) { if (!window.confirm('确定删除这张图片吗？')) return; try { const response = await fetch(remove.dataset.deleteUrl, { method: 'DELETE' }); if (!response.ok) throw new Error(await response.text()); removeReference(remove.closest('td').querySelector('input[name=photo_reference]'), remove.dataset.reference); remove.closest('.photo-preview').remove(); } catch (error) { window.alert(error.message || '图片删除失败。'); } }
+    });
+  })();
+</script>
+<div th:replace="partials/footer"></div>

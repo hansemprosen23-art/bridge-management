@@ -1,0 +1,25 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1>工作台</h1><p>面向桥梁基本状况卡片、初始检查记录和定期检查记录的业务入口。</p></div>
+  <a class="btn btn-primary" th:unless="${readOnly}" th:href="@{/bridges/new}">新增桥梁</a>
+</div>
+<div class="metric-grid">
+  <div class="metric"><div class="metric-icon icon-blue"><i class="bi bi-collection"></i></div><div><span>桥梁档案</span><strong th:text="${stats.bridge_count}">0</strong></div></div>
+  <div class="metric"><div class="metric-icon icon-teal"><i class="bi bi-card-checklist"></i></div><div><span>基本状况卡片</span><strong th:text="${stats.card_count}">0</strong></div></div>
+  <div class="metric"><div class="metric-icon icon-amber"><i class="bi bi-clipboard2-check"></i></div><div><span>初始检查</span><strong th:text="${stats.initial_count}">0</strong></div></div>
+  <div class="metric"><div class="metric-icon icon-violet"><i class="bi bi-calendar2-check"></i></div><div><span>定期检查</span><strong th:text="${stats.periodic_count}">0</strong></div></div>
+</div>
+<section class="panel">
+  <div class="panel-heading"><h2>最近更新桥梁</h2><a th:href="@{/bridges}">查看全部</a></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>路线</th><th>桥梁名称</th><th>养护检查等级</th><th>技术状况</th><th></th></tr></thead>
+      <tbody><tr th:each="item : ${latest}">
+        <td th:text="${item.route_no}"></td><td th:text="${item.bridge_name}"></td>
+        <td th:text="${item.maintenance_check_level}"></td><td th:text="${item.technical_condition_level}"></td>
+        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/bridges/{id}(id=${item.id})}">详情</a></td>
+      </tr></tbody>
+    </table>
+  </div>
+</section>
+<div th:replace="partials/footer"></div>

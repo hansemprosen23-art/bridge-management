@@ -1,0 +1,20 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1>桥梁档案</h1><p>按路线、桥梁编号或桥梁名称检索。</p></div>
+  <a class="btn btn-primary" th:unless="${readOnly}" th:href="@{/bridges/new}">新增桥梁</a>
+</div>
+<form class="toolbar" method="get" th:action="@{/bridges}">
+  <input class="form-control" name="keyword" th:value="${keyword}" placeholder="输入桥梁名称、编号或路线">
+  <button class="btn btn-outline-primary" type="submit">查询</button>
+</form>
+<section class="panel"><div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>桥梁编号</th><th>桥梁名称</th><th>路线</th><th>类型</th><th>养护等级</th><th>技术状况</th><th></th></tr></thead>
+    <tbody><tr th:each="bridge : ${bridges}">
+      <td th:text="${bridge.bridge_no}"></td><td th:text="${bridge.bridge_name}"></td><td th:text="${bridge.route_name}"></td>
+      <td th:text="${bridge.bridge_type}"></td><td th:text="${bridge.maintenance_check_level}"></td><td th:text="${bridge.technical_condition_level}"></td>
+      <td><a class="btn btn-sm btn-outline-primary" th:href="@{/bridges/{id}(id=${bridge.id})}">打开</a></td>
+    </tr></tbody>
+  </table>
+</div></section>
+<div th:replace="partials/footer"></div>

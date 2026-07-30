@@ -1,0 +1,8 @@
+<div th:replace="partials/header"></div>
+<div class="page-title"><div><h1>统计分析</h1><p>基于桥梁档案的分类统计。</p></div></div>
+<div class="record-grid">
+  <section class="panel"><h2>养护检查等级</h2><table class="table"><tbody><tr th:each="row : ${byLevel}"><td th:text="${row.label ?: '未填写'}"></td><td class="text-end" th:text="${row.total}"></td></tr></tbody></table></section>
+  <section class="panel"><h2>技术状况等级</h2><table class="table"><tbody><tr th:each="row : ${byCondition}"><td th:text="${row.label ?: '未填写'}"></td><td class="text-end" th:text="${row.total}"></td></tr></tbody></table></section>
+  <section class="panel"><h2>桥梁类型</h2><table class="table"><tbody><tr th:each="row : ${byType}"><td th:text="${row.label ?: '未填写'}"></td><td class="text-end" th:text="${row.total}"></td></tr></tbody></table></section>
+</div>
+<div th:replace="partials/footer"></div>

@@ -1,0 +1,6 @@
+<div th:replace="partials/header"></div>
+<div class="page-title"><div><h1>用户管理</h1></div><a class="btn btn-primary" th:href="@{/users/new}">新增用户</a></div>
+<section class="panel"><table class="table"><thead><tr><th>用户名</th><th>姓名</th><th>角色</th><th>创建时间</th></tr></thead><tbody>
+  <tr th:each="user : ${users}"><td th:text="${user.username}"></td><td th:text="${user.real_name}"></td><td th:text="${user.role}"></td><td th:text="${user.created_at}"></td></tr>
+</tbody></table></section>
+<div th:replace="partials/footer"></div>

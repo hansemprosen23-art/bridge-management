@@ -1,0 +1,28 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1>桥梁基本状况卡片</h1><p><span th:text="${bridge.bridge_name}"></span> · JTG 5120-2021 附录 A</p></div>
+  <div class="button-row">
+    <button class="btn btn-outline-secondary" type="button" onclick="window.print()">打印</button>
+    <a class="btn btn-outline-primary" th:if="${card['id'] != null}" th:href="@{/attachments/basic-card/{id}(id=${card['id']})}">卡片图片管理</a>
+    <a class="btn btn-primary" th:unless="${readOnly}" th:href="@{/basic-cards/bridge/{id}/edit(id=${bridge.id})}">编辑卡片</a>
+  </div>
+</div>
+
+<section class="panel"><div class="info-grid"><div><span>系统卡片编号</span><strong th:text="${card.card_no ?: '未填写'}"></strong></div><div><span>桥梁编号</span><strong th:text="${bridge.bridge_no}"></strong></div><div><span>桥梁名称</span><strong th:text="${bridge.bridge_name}"></strong></div></div></section>
+
+<section class="panel basic-card-section" th:each="section : ${sections}">
+  <h2 th:text="${section.title}"></h2>
+  <div class="basic-card-detail-grid">
+    <div class="basic-card-value" th:each="field : ${section.fields}">
+      <span><b th:text="${field.no}"></b><span th:text="${field.label}"></span></span>
+      <strong th:text="${field.value == '' ? '—' : field.value}"></strong>
+    </div>
+  </div>
+</section>
+
+<section class="panel basic-card-section"><h2>F 桥梁检测评定历史（72～76）</h2><div class="table-responsive"><table class="table table-bordered"><thead><tr><th>评定时间</th><th>检测类别</th><th>评定结果/特殊检查结论</th><th>处治对策</th><th>下次检测时间</th></tr></thead><tbody><tr th:each="row : ${assessments}"><td th:text="${row.assessment_date}"></td><td th:text="${row.inspection_type}"></td><td th:text="${row.assessment_result}"></td><td th:text="${row.action_plan}"></td><td th:text="${row.next_assessment_date}"></td></tr></tbody></table></div></section>
+<section class="panel basic-card-section"><h2>G 养护处治记录（77～87）</h2><div class="table-responsive"><table class="table table-bordered wide-table"><thead><tr><th>时间（段）</th><th>处治类别</th><th>处治原因</th><th>处治范围</th><th>工程费用（万元）</th><th>经费来源</th><th>建设单位</th><th>设计单位</th><th>施工单位</th><th>监理单位</th><th>处治质量评定</th></tr></thead><tbody><tr th:each="row : ${treatments}"><td th:text="${row.treatment_period}"></td><td th:text="${row.treatment_type}"></td><td th:text="${row.treatment_reason}"></td><td th:text="${row.treatment_scope}"></td><td th:text="${row.cost_amount}"></td><td th:text="${row.funding_source}"></td><td th:text="${row.owner_unit}"></td><td th:text="${row.design_unit}"></td><td th:text="${row.construction_unit}"></td><td th:text="${row.supervision_unit}"></td><td th:text="${row.quality_assessment}"></td></tr></tbody></table></div></section>
+
+<section class="panel" th:if="${!legacyItems.isEmpty()}"><h2>保留的原始卡片内容</h2><details th:each="item : ${legacyItems}" class="legacy-item"><summary th:text="${item.title}"></summary><pre th:text="${item.content}"></pre></details></section>
+<div class="form-actions"><a class="btn btn-outline-secondary" th:href="@{/bridges/{id}(id=${bridge.id})}">返回桥梁档案</a></div>
+<div th:replace="partials/footer"></div>

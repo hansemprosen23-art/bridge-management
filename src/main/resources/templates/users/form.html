@@ -1,0 +1,10 @@
+<div th:replace="partials/header"></div>
+<div class="page-title"><h1>新增用户</h1></div>
+<form class="panel form-grid" method="post" th:action="@{/users}">
+  <label>用户名<input class="form-control" name="username" required></label>
+  <label>姓名<input class="form-control" name="real_name" required></label>
+  <label>密码<input class="form-control" name="password" type="password"  required></label>
+  <label>角色<select class="form-select" name="role"><option value="inspector">检查人员</option><option value="viewer">只读查看者</option><option value="admin">管理员</option></select></label>
+  <div class="form-actions"><a class="btn btn-outline-secondary" th:href="@{/users}">返回</a><button class="btn btn-primary">保存</button></div>
+</form>
+<div th:replace="partials/footer"></div>

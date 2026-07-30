@@ -1,0 +1,28 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1 th:text="${bridge.bridge_name}">桥梁</h1><p><span th:text="${bridge.route_name}"></span> / <span th:text="${bridge.bridge_no}"></span></p></div>
+  <div class="button-row">
+    <a class="btn btn-outline-primary" th:unless="${readOnly}" th:href="@{/bridges/{id}/edit(id=${bridge.id})}">编辑档案</a>
+    <a class="btn btn-primary" th:href="@{/basic-cards/bridge/{id}(id=${bridge.id})}">基本状况卡片</a>
+    <a class="btn btn-primary" th:unless="${readOnly}" th:href="@{/initial-inspections/bridge/{id}/new(id=${bridge.id})}">编辑初始检查</a>
+    <a class="btn btn-primary" th:unless="${readOnly}" th:href="@{/periodic-inspections/bridge/{id}/latest/edit(id=${bridge.id})}">编辑最近一次定期检查</a>
+    <a class="btn btn-outline-primary" th:unless="${readOnly}" th:href="@{/periodic-inspections/bridge/{id}/new(id=${bridge.id})}">新增定期检查</a>
+  </div>
+</div>
+<section class="panel info-grid">
+  <div><span>桥梁类型</span><strong th:text="${bridge.bridge_type}"></strong></div>
+  <div><span>桥长</span><strong th:text="${bridge.bridge_length + ' m'}"></strong></div>
+  <div><span>养护检查等级</span><strong th:text="${bridge.maintenance_check_level}"></strong></div>
+  <div><span>技术状况等级</span><strong th:text="${bridge.technical_condition_level}"></strong></div>
+  <div><span>管养单位</span><strong th:text="${bridge.maintenance_unit}"></strong></div>
+  <div><span>建成时间</span><strong th:text="${bridge.built_date}"></strong></div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>业务记录</h2><a th:href="@{/attachments/bridge/{id}(id=${bridge.id})}">附件管理</a></div>
+  <div class="record-grid">
+    <div><h3>基本状况卡片</h3><p th:text="${card != null ? '已填写：' + (card.card_no ?: '未编号') : '尚未填写'}"></p></div>
+    <div><h3>初始检查记录</h3><p th:each="item : ${initials}"><a th:if="${readOnly}" th:href="@{/initial-inspections/{id}(id=${item.id})}" th:text="${item.inspection_date ?: '未填写日期'}"></a><a th:unless="${readOnly}" th:href="@{/initial-inspections/{id}/edit(id=${item.id})}" th:text="${item.inspection_date ?: '未填写日期'}"></a></p></div>
+    <div><h3>定期检查记录</h3><p th:each="item : ${periodics}"><a th:if="${readOnly}" th:href="@{/periodic-inspections/{id}(id=${item.id})}" th:text="${item.current_inspection_date ?: '未填写日期'}"></a><a th:unless="${readOnly}" th:href="@{/periodic-inspections/{id}/edit(id=${item.id})}" th:text="${item.current_inspection_date ?: '未填写日期'}"></a></p></div>
+  </div>
+</section>
+<div th:replace="partials/footer"></div>

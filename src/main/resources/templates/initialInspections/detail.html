@@ -1,0 +1,18 @@
+<div th:replace="partials/header"></div>
+<div class="page-title">
+  <div><h1 th:text="${title}"></h1><p><span th:text="${bridge.bridge_name}"></span> · 表 B 桥梁初始检查记录表</p></div>
+  <div class="button-row"><a class="btn btn-outline-primary" th:href="@{/attachments/initial-inspection/{id}(id=${inspectionId})}">检查附件</a><button class="btn btn-primary" onclick="window.print()">打印</button></div>
+</div>
+<section class="panel info-grid"><div><span>公路管理机构名称</span><strong th:text="${inspection['organization_name'] ?: '—'}"></strong></div></section>
+<section class="panel inspection-snapshot">
+  <h2>表 B 桥梁识别及单位信息（1～9、16～18）</h2>
+  <div class="info-grid"><div th:each="field : ${snapshotFields}"><span th:text="${field.label}"></span><strong th:text="${field.value ?: '—'}"></strong></div></div>
+</section>
+<section class="panel">
+  <h2>表 B 初始检查项目（10～15、19～40）</h2>
+  <div class="info-grid">
+    <div th:each="field : ${fieldLabels}"><span th:text="${field[1]}"></span><strong th:text="${inspection[field[0]] ?: '—'}"></strong></div>
+  </div>
+</section>
+<div class="form-actions"><a class="btn btn-outline-secondary" th:href="@{/bridges/{id}(id=${bridge.id})}">返回桥梁档案</a></div>
+<div th:replace="partials/footer"></div>

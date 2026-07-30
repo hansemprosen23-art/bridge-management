@@ -1,0 +1,32 @@
+<div th:replace="partials/header"></div>
+<div class="page-title"><div><h1 th:text="${title}"></h1><p><span th:text="${relatedType}"></span> #<span th:text="${relatedId}"></span></p></div><div class="button-row"><button class="btn btn-outline-secondary" type="button" onclick="history.back()">返回</button></div></div>
+<form class="panel form-grid" th:unless="${readOnly}" method="post" th:action="@{/attachments/{type}/{id}(type=${relatedType},id=${relatedId})}" enctype="multipart/form-data">
+  <label>图片（JPG、PNG、WEBP，单张不超过 20MB）<input class="form-control" type="file" name="file" accept="image/jpeg,image/png,image/webp" required></label>
+  <label>图片说明<input class="form-control" name="description" placeholder="如：2 号桥墩表面裂缝"></label>
+  <div class="form-actions"><button class="btn btn-primary">上传图片</button></div>
+</form>
+<section class="panel"><div class="panel-heading"><h2>已上传图片</h2><span class="form-hint" th:text="${#lists.size(attachments)} + ' 张'">0 张</span></div>
+  <div class="attachment-gallery" th:if="${!attachments.isEmpty()}">
+    <article class="attachment-card" th:each="file : ${attachments}">
+      <a th:href="${file.file_path}" target="_blank"><img th:src="${file.file_path}" th:alt="${file.file_name}"></a>
+      <div><strong th:text="${file.file_name}"></strong><p th:text="${file.description ?: '未填写说明'}"></p><small th:text="${file.uploaded_at}"></small></div>
+      <div class="button-row"><a class="btn btn-sm btn-outline-primary" th:href="${file.file_path}" target="_blank">查看原图</a><button class="btn btn-sm btn-outline-danger attachment-delete" th:unless="${readOnly}" type="button" th:data-delete-url="@{/attachments/{type}/{relatedId}/{id}(type=${relatedType},relatedId=${relatedId},id=${file.id})}">删除</button></div>
+    </article>
+  </div>
+  <p class="form-hint" th:if="${attachments.isEmpty()}">暂未上传图片。</p>
+</section>
+<script>
+  document.addEventListener('click', async event => {
+    const remove = event.target.closest('.attachment-delete');
+    if (!remove) return;
+    if (!window.confirm('确定删除这张图片吗？')) return;
+    try {
+      const response = await fetch(remove.dataset.deleteUrl, { method: 'DELETE' });
+      if (!response.ok) throw new Error(await response.text());
+      remove.closest('.attachment-card').remove();
+    } catch (error) {
+      window.alert(error.message || '图片删除失败。');
+    }
+  });
+</script>
+<div th:replace="partials/footer"></div>

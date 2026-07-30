@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - 公路桥梁初始检查信息管理系统'">公路桥梁初始检查信息管理系统</title>
+  <link rel="stylesheet" th:href="@{/public/vendor/bootstrap/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/public/vendor/icons/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/public/css/app.css?v=20260718b}">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:if="${currentUser != null}">
+    <div class="container-fluid">
+      <a class="navbar-brand" th:href="@{/dashboard}"><i class="bi bi-signpost-2"></i>桥梁检查系统</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}"><i class="bi bi-house-door"></i>工作台</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/bridges}"><i class="bi bi-collection"></i>桥梁档案</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/statistics}"><i class="bi bi-bar-chart-line"></i>统计分析</a></li>
+          <li class="nav-item" th:if="${currentUser.role == 'admin'}"><a class="nav-link" th:href="@{/users}"><i class="bi bi-people"></i>用户管理</a></li>
+        </ul>
+        <form method="post" th:action="@{/logout}" class="d-flex align-items-center gap-3">
+          <span class="navbar-text"><i class="bi bi-person-circle"></i><span th:text="${currentUser.real_name}">用户</span></span>
+          <button class="btn btn-outline-light btn-sm" type="submit">退出</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <main th:class="${currentUser != null ? 'container-fluid page-shell' : ''}">
+    <div th:if="${flashMessage}" th:class="'alert alert-' + ${flashType ?: 'info'} + ' mt-3'" th:text="${flashMessage}"></div>
